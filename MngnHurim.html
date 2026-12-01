@@ -1,0 +1,825 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Хүндэтгэлийн Хуримын Ойн Урилга</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400&family=Montserrat:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg-gradient: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+      --card-bg: #ffffff;
+      --primary-accent: #b8860b;
+      --secondary-accent: #d4af37;
+      --soft-bg: #fcf9f2;
+      --border-color: #e6d5b8;
+      --text-dark: #2c241b;
+      --text-muted: #6e5d4f;
+      --btn-gradient: linear-gradient(135deg, #b8860b 0%, #8b6508 100%);
+      --petal-color: #e6c27a;
+    }
+
+    body.theme-gold {
+      --bg-gradient: radial-gradient(circle at top, #fdfbf7 0%, #f3e7d3 100%);
+      --primary-accent: #b8860b;
+      --secondary-accent: #d4af37;
+      --soft-bg: #fcf9f2;
+      --border-color: #e6d5b8;
+      --text-dark: #2c241b;
+      --text-muted: #6e5d4f;
+      --btn-gradient: linear-gradient(135deg, #b8860b 0%, #8b6508 100%);
+      --petal-color: #e6c27a;
+    }
+
+    body.theme-silver {
+      --bg-gradient: radial-gradient(circle at top, #f4f7f9 0%, #dce3ea 100%);
+      --primary-accent: #4a5568;
+      --secondary-accent: #8fa1b3;
+      --soft-bg: #f8fafc;
+      --border-color: #cbd5e0;
+      --text-dark: #1a202c;
+      --text-muted: #64748b;
+      --btn-gradient: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+      --petal-color: #cbd5e1;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background: var(--bg-gradient);
+      color: var(--text-dark);
+      min-height: 100vh;
+      padding: 30px 15px;
+      overflow-x: hidden;
+      position: relative;
+      transition: background 0.35s ease;
+    }
+
+    /* Арын унаж буй дэлбээний анимаци (Хуримын урилгаас авсан) */
+    .petals-container {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 5;
+      overflow: hidden;
+    }
+
+    .petal {
+      position: absolute;
+      background: var(--petal-color);
+      border-radius: 15px 0 15px 0;
+      opacity: 0.65;
+      animation: fall linear infinite;
+    }
+
+    @keyframes fall {
+      0% {
+        transform: translateY(-10vh) rotate(0deg) scale(0.8);
+        opacity: 0;
+      }
+      20% {
+        opacity: 0.75;
+      }
+      100% {
+        transform: translateY(105vh) rotate(360deg) scale(1.15);
+        opacity: 0;
+      }
+    }
+
+    /* Арын зөөлөн гэрэлтэх тойрог анимаци */
+    .ambient-glow {
+      position: fixed;
+      top: 50%;
+      left: 50%;
+      width: 520px;
+      height: 520px;
+      transform: translate(-50%, -50%);
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(212, 175, 55, 0.14) 0%, rgba(255, 255, 255, 0) 70%);
+      pointer-events: none;
+      z-index: 1;
+      animation: pulseGlow 6s ease-in-out infinite;
+    }
+
+    body.theme-silver .ambient-glow {
+      background: radial-gradient(circle, rgba(143, 161, 179, 0.18) 0%, rgba(255, 255, 255, 0) 70%);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% {
+        transform: translate(-50%, -50%) scale(0.95);
+        opacity: 0.7;
+      }
+      50% {
+        transform: translate(-50%, -50%) scale(1.08);
+        opacity: 1;
+      }
+    }
+
+    .selector-wrapper,
+    .invitation-wrapper {
+      position: relative;
+      z-index: 20;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* Гүйлгэхэд гарч ирэх анимаци (Scroll Reveal) */
+    .scroll-reveal {
+      opacity: 0;
+      transform: translateY(35px);
+      transition: all 0.85s cubic-bezier(0.165, 0.84, 0.44, 1);
+    }
+
+    .scroll-reveal.visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* 1. Урилга сонгох дэлгэц */
+    .selector-wrapper {
+      max-width: 760px;
+      margin: 40px auto;
+      text-align: center;
+      animation: fadeIn 0.7s ease;
+    }
+
+    .selector-wrapper h1 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.6rem;
+      color: #1a202c;
+      margin-bottom: 10px;
+    }
+
+    .selector-wrapper p {
+      color: #64748b;
+      font-size: 0.95rem;
+      margin-bottom: 35px;
+    }
+
+    .choice-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 24px;
+    }
+
+    .choice-card {
+      background: rgba(255, 255, 255, 0.95);
+      border-radius: 18px;
+      padding: 35px 25px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.06);
+      transition: transform 0.3s ease, box-shadow 0.3s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+
+    .choice-card:hover {
+      transform: translateY(-6px);
+      box-shadow: 0 22px 45px rgba(0, 0, 0, 0.1);
+    }
+
+    .choice-gold { border: 2px solid #e6d5b8; }
+    .choice-gold .pill {
+      background: #fcf9f2;
+      color: #b8860b;
+      border: 1px solid #d4af37;
+    }
+    .choice-gold h2 { color: #8b6508; }
+    .choice-gold .choose-btn {
+      background: linear-gradient(135deg, #b8860b 0%, #8b6508 100%);
+    }
+
+    .choice-silver { border: 2px solid #cbd5e0; }
+    .choice-silver .pill {
+      background: #f8fafc;
+      color: #4a5568;
+      border: 1px solid #8fa1b3;
+    }
+    .choice-silver h2 { color: #2d3748; }
+    .choice-silver .choose-btn {
+      background: linear-gradient(135deg, #4a5568 0%, #2d3748 100%);
+    }
+
+    .pill {
+      display: inline-block;
+      padding: 5px 14px;
+      border-radius: 50px;
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .choice-card h2 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2rem;
+      margin-bottom: 8px;
+    }
+
+    .choice-names {
+      font-size: 1rem;
+      font-weight: 600;
+      color: #334155;
+      margin-bottom: 12px;
+    }
+
+    .choice-desc {
+      font-size: 0.88rem;
+      color: #64748b;
+      line-height: 1.6;
+      margin-bottom: 24px;
+    }
+
+    .choose-btn {
+      width: 100%;
+      padding: 13px;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+
+    .choose-btn:hover {
+      transform: scale(1.02);
+      opacity: 0.95;
+    }
+
+    /* 2. Сонгогдсон урилгын дэлгэц */
+    .invitation-wrapper {
+      max-width: 760px;
+      margin: 0 auto;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .top-bar {
+      margin-bottom: 16px;
+    }
+
+    .back-btn {
+      background: #ffffff;
+      color: #334155;
+      border: 1px solid #cbd5e1;
+      padding: 8px 16px;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover { background: #f1f5f9; }
+
+    .invitation-card {
+      background: var(--card-bg);
+      border-radius: 20px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+    }
+
+    .hero-section {
+      text-align: center;
+      padding: 48px 30px 38px;
+      background: var(--soft-bg);
+      border-bottom: 1px solid var(--border-color);
+    }
+
+    .anniversary-tag {
+      display: inline-block;
+      padding: 6px 18px;
+      border: 1px solid var(--secondary-accent);
+      border-radius: 50px;
+      font-size: 0.8rem;
+      letter-spacing: 3px;
+      text-transform: uppercase;
+      color: var(--primary-accent);
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .hero-title {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.7rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin-bottom: 10px;
+    }
+
+    .couple-photo-frame {
+      width: 185px;
+      height: 185px;
+      margin: 22px auto;
+      border-radius: 50%;
+      padding: 6px;
+      border: 2px solid var(--secondary-accent);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      background: #fff;
+      animation: floatGentle 4.5s ease-in-out infinite;
+    }
+
+    @keyframes floatGentle {
+      0%, 100% { transform: translateY(0px); }
+      50% { transform: translateY(-6px); }
+    }
+
+    .couple-photo-frame img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .couple-names {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 2.3rem;
+      font-style: italic;
+      color: var(--primary-accent);
+      margin-bottom: 14px;
+    }
+
+    .invitation-desc {
+      max-width: 560px;
+      margin: 0 auto;
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: var(--text-muted);
+    }
+
+    .content-body { padding: 40px 35px; }
+
+    .section-heading {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.9rem;
+      text-align: center;
+      color: var(--text-dark);
+      margin-bottom: 24px;
+    }
+
+    .section-heading::after {
+      content: '';
+      display: block;
+      width: 50px;
+      height: 2px;
+      background: var(--secondary-accent);
+      margin: 8px auto 0;
+    }
+
+    .timeline {
+      position: relative;
+      max-width: 600px;
+      margin: 0 auto 42px;
+      padding-left: 25px;
+      border-left: 2px solid var(--border-color);
+    }
+
+    .timeline-item { position: relative; margin-bottom: 24px; }
+
+    .timeline-item::before {
+      content: '';
+      position: absolute;
+      left: -32px;
+      top: 5px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--primary-accent);
+      border: 2px solid #fff;
+      box-shadow: 0 0 0 2px var(--secondary-accent);
+    }
+
+    .timeline-year {
+      font-weight: 600;
+      font-size: 0.9rem;
+      color: var(--primary-accent);
+      margin-bottom: 4px;
+    }
+
+    .timeline-text {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.6;
+    }
+
+    .gallery-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      margin-bottom: 42px;
+    }
+
+    .gallery-card {
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      background: var(--soft-bg);
+      transition: transform 0.3s ease;
+    }
+
+    .gallery-card:hover { transform: translateY(-5px); }
+
+    .gallery-card img {
+      width: 100%;
+      height: 165px;
+      object-fit: cover;
+      display: block;
+      transition: transform 0.35s ease;
+    }
+
+    .gallery-card:hover img { transform: scale(1.04); }
+
+    .gallery-caption {
+      padding: 10px;
+      font-size: 0.8rem;
+      text-align: center;
+      color: var(--text-muted);
+    }
+
+    .event-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 15px;
+      background: var(--soft-bg);
+      padding: 24px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      margin-bottom: 38px;
+      text-align: center;
+    }
+
+    .info-box h4 {
+      font-size: 0.75rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: var(--primary-accent);
+      margin-bottom: 6px;
+    }
+
+    .info-box p { font-size: 1rem; font-weight: 600; color: var(--text-dark); }
+    .info-box span { font-size: 0.82rem; color: var(--text-muted); }
+
+    .rsvp-box {
+      background: var(--soft-bg);
+      padding: 28px;
+      border-radius: 14px;
+      border: 1px solid var(--border-color);
+      max-width: 520px;
+      margin: 0 auto;
+    }
+
+    .form-group { margin-bottom: 15px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 500;
+      margin-bottom: 6px;
+      color: var(--text-dark);
+    }
+
+    .form-group input, .form-group select, .form-group textarea {
+      width: 100%;
+      padding: 10px 14px;
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      background: #fff;
+      outline: none;
+    }
+
+    .form-group input:focus, .form-group select:focus, .form-group textarea:focus {
+      border-color: var(--primary-accent);
+    }
+
+    .submit-btn {
+      width: 100%;
+      padding: 13px;
+      background: var(--btn-gradient);
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .rsvp-feedback {
+      display: none;
+      margin-top: 15px;
+      padding: 12px;
+      border-radius: 8px;
+      font-size: 0.88rem;
+      text-align: center;
+    }
+
+    .footer-sign {
+      text-align: center;
+      margin-top: 32px;
+      font-size: 0.88rem;
+      color: var(--text-muted);
+      font-style: italic;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 640px) {
+      .gallery-grid { grid-template-columns: 1fr; }
+      .gallery-card img { height: 210px; }
+      .hero-title { font-size: 2.2rem; }
+      .couple-names { font-size: 1.9rem; }
+      .content-body { padding: 28px 20px; }
+      .ambient-glow { width: 320px; height: 320px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Арын зөөлөн гэрэл ба унаж буй дэлбээний давхарга -->
+  <div class="ambient-glow"></div>
+  <div class="petals-container" id="petalsContainer"></div>
+
+  <!-- АЛХАМ 1: Урилга сонгох хэсэг -->
+  <div id="selectorScreen" class="selector-wrapper">
+    <h1>Урилга Сонгох</h1>
+    <p>Илгээх гэж буй баярын урилгаа сонгоно уу.</p>
+
+    <div class="choice-grid">
+      <div class="choice-card choice-gold">
+        <div>
+          <span class="pill">Өвөө, Эмээгийн Ой</span>
+          <h2>Алтан Хурим</h2>
+          <div class="choice-names">Д. Дорж &amp; Ц. Дулмаа</div>
+          <p class="choice-desc">Өвөө, эмээгийн хүндэтгэлийн ойд зориулсан алтлаг загвартай урилга.</p>
+        </div>
+        <button class="choose-btn" onclick="openInvitation('gold')">Алтан хуримын урилга нээх</button>
+      </div>
+
+      <div class="choice-card choice-silver">
+        <div>
+          <span class="pill">Аав, Ээжийн Ой</span>
+          <h2>Мөнгөн Хурим</h2>
+          <div class="choice-names">Б. Батболд &amp; Д. Сарантуяа</div>
+          <p class="choice-desc">Аав, ээжийн хүндэтгэлийн ойд зориулсан мөнгөлөг загвартай урилга.</p>
+        </div>
+        <button class="choose-btn" onclick="openInvitation('silver')">Мөнгөн хуримын урилга нээх</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- АЛХАМ 2: Сонгогдсон урилгын дэлгэц -->
+  <div id="invitationScreen" class="invitation-wrapper hidden">
+    <div class="top-bar">
+      <button class="back-btn" onclick="goBackToSelector()">← Өөр урилга сонгох</button>
+    </div>
+
+    <div class="invitation-card">
+      <div class="hero-section">
+        <div class="anniversary-tag" id="invBadge">Алтан Хуримын Ой</div>
+        <h1 class="hero-title">Хүндэтгэлийн Урилга</h1>
+
+        <div class="couple-photo-frame">
+          <img id="invMainPhoto" src="https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=500&q=80" alt="Хосуудын зураг" />
+        </div>
+
+        <div class="couple-names" id="invNames">Д. Дорж &amp; Ц. Дулмаа</div>
+
+        <p class="invitation-desc" id="invDesc"></p>
+      </div>
+
+      <div class="content-body">
+        <h2 class="section-heading scroll-reveal">Хамтын Амьдралын Дурсамж</h2>
+        <div class="timeline scroll-reveal" id="invTimeline"></div>
+
+        <h2 class="section-heading scroll-reveal">Дурсамжийн Цомог</h2>
+        <div class="gallery-grid scroll-reveal" id="invGallery"></div>
+
+        <div class="event-info-grid scroll-reveal">
+          <div class="info-box">
+            <h4>Хэзээ</h4>
+            <p id="invDate">2026.12.20</p>
+            <span id="invTime">Ням гараг, 18:00 цагт</span>
+          </div>
+          <div class="info-box">
+            <h4>Хаана</h4>
+            <p id="invVenue">Shangri-La Ballroom</p>
+            <span>Улаанбаатар хот</span>
+          </div>
+          <div class="info-box">
+            <h4>Холбоо барих</h4>
+            <p>9911-XXXX</p>
+            <span>Зохион байгуулагч</span>
+          </div>
+        </div>
+
+        <h2 class="section-heading scroll-reveal">Ирц ба Ерөөл Илгээх</h2>
+        <div class="rsvp-box scroll-reveal">
+          <form id="rsvpForm">
+            <div class="form-group">
+              <label for="guestName">Таны нэр:</label>
+              <input type="text" id="guestName" placeholder="Нэрээ бичнэ үү" required />
+            </div>
+            <div class="form-group">
+              <label for="guestCount">Хүрэлцэн ирэх хүний тоо:</label>
+              <select id="guestCount">
+                <option value="1">1 хүн</option>
+                <option value="2" selected>2 хүн (Хосоороо)</option>
+                <option value="3">3 хүн (Гэр бүлээрээ)</option>
+                <option value="4+">4 болон түүнээс дээш</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label for="wishText">Баярын ерөөлийн үг (заавал биш):</label>
+              <textarea id="wishText" rows="3" placeholder="Сайхан ерөөлийн үгээ үлдээнэ үү..."></textarea>
+            </div>
+            <button type="submit" class="submit-btn">Ирц баталгаажуулах</button>
+          </form>
+          <div id="rsvpFeedback" class="rsvp-feedback"></div>
+        </div>
+
+        <div class="footer-sign scroll-reveal" id="invFooter"></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const invitationData = {
+      gold: {
+        themeClass: 'theme-gold',
+        badge: 'Алтан Хуримын Ой',
+        names: 'Д. Дорж &amp; Ц. Дулмаа',
+        mainPhoto: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=500&q=80',
+        desc: 'Хайр сэтгэл, итгэл зүтгэлээр холбогдон өрх гэрээ тусгаарлаж, үр хүүхэд, ач зээ нарынхаа түшиг тулгуур болсон <strong>Алтан хуримын</strong> хүндэтгэлийн зоогт эрхэм таныг гэр бүлийн хамт хүрэлцэн ирэхийг урьж байна.',
+        date: '2026.12.20',
+        time: 'Ням гараг, 17:00 цагт',
+        venue: 'Corporate Convention',
+        footer: 'Хүндэтгэн урьсан: Үр хүүхдүүд, ач зээ нараас нь',
+        timeline: [
+          { year: 'Анхны учрал ба Гал голомт', text: 'Хайр сэтгэлээрээ учран, гал голомтоо бадрааж, хамтын амьдралын гараагаа эхэлсэн гэгээн өдрүүд.' },
+          { year: 'Өнөр өтгөн гэр бүл', text: 'Үр хүүхдүүдээ өсгөн хүмүүжүүлж, эрдэм номтой, сайн хүн болгохын төлөө хичээнгүйлэн хөдөлмөрлөсөн он жилүүд.' },
+          { year: 'Өнөөдөр • Бахархалт ой', text: 'Үр хүүхэд, ач зээ нараараа хүрээлүүлэн жаргалтай сайхан амьдарч буй хүндэтгэлийн баярын өдөр.' }
+        ],
+        gallery: [
+          { img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80', caption: 'Залуу насны гэгээн дурсамж' },
+          { img: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=500&q=80', caption: 'Ач зээ нартайгаа хамт' },
+          { img: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=500&q=80', caption: 'Хамтдаа туулсан жаргалтай жилүүд' }
+        ]
+      },
+      silver: {
+        themeClass: 'theme-silver',
+        badge: 'Мөнгөн Хуримын Ой',
+        names: 'Б. Батболд &amp; Д. Сарантуяа',
+        mainPhoto: 'https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=500&q=80',
+        desc: 'Хайр сэтгэл, итгэл зүтгэлээр холбогдон гал голомтоо бадраасны <strong>Мөнгөн хуримын</strong> баярын хүндэтгэлийн зоогт эрхэм таныг гэр бүлийн хамт хүрэлцэн ирэхийг урьж байна.',
+        date: '2026.12.20',
+        time: 'Ням гараг, 18:00 цагт',
+        venue: 'Shangri-La Ballroom',
+        footer: 'Хүндэтгэн урьсан: Үр хүүхдүүдээс нь',
+        timeline: [
+          { year: 'Анхны учрал ба Гал голомт', text: 'Хайр сэтгэлээрээ учран, гал голомтоо бадрааж, хамтын амьдралын гараагаа эхэлсэн гэгээн өдрүүд.' },
+          { year: 'Гэр бүлийн өсөлт', text: 'Үр хүүхдүүдээ өсгөн хүмүүжүүлж, хамтдаа олон сайхан зорилго, амжилтыг бүтээсэн он жилүүд.' },
+          { year: 'Өнөөдөр • Мөнгөн хурим', text: 'Итгэл, хүндэтгэл дүүрэн хамтын амьдралаа тэмдэглэж буй баярын өдөр.' }
+        ],
+        gallery: [
+          { img: 'https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=500&q=80', caption: 'Залуу насны дурсамж' },
+          { img: 'https://images.unsplash.com/photo-1511895426328-dc8714191300?auto=format&fit=crop&w=500&q=80', caption: 'Гэр бүлийн халуун мөчүүд' },
+          { img: 'https://images.unsplash.com/photo-1529634806980-85c3dd6d34ac?auto=format&fit=crop&w=500&q=80', caption: 'Хамтдаа туулсан жилүүд' }
+        ]
+      }
+    };
+
+    let currentType = 'gold';
+
+    // 1. Арын унаж буй дэлбээ үүсгэх эффект
+    function createPetal() {
+      const container = document.getElementById('petalsContainer');
+      if (!container) return;
+
+      const petal = document.createElement('div');
+      petal.classList.add('petal');
+
+      const size = Math.random() * 8 + 9;
+      petal.style.width = size + 'px';
+      petal.style.height = size * 1.35 + 'px';
+      petal.style.left = Math.random() * 100 + 'vw';
+      petal.style.animationDuration = (Math.random() * 3 + 5.5) + 's';
+
+      container.appendChild(petal);
+
+      setTimeout(() => {
+        petal.remove();
+      }, 8500);
+    }
+
+    setInterval(createPetal, 320);
+
+    // 2. Гүйлгэхэд элементүүдийг зөөлөн гаргах анимаци
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(entry => {
+        if (entry.isIntersecting) {
+          entry.target.classList.add('visible');
+        }
+      });
+    }, { threshold: 0.12 });
+
+    function refreshScrollReveal() {
+      document.querySelectorAll('.scroll-reveal').forEach(el => {
+        el.classList.remove('visible');
+        observer.observe(el);
+      });
+    }
+
+    // 3. Сонгосон урилгыг нээх
+    function openInvitation(type) {
+      currentType = type;
+      const data = invitationData[type];
+
+      document.body.classList.remove('theme-gold', 'theme-silver');
+      document.body.classList.add(data.themeClass);
+
+      document.getElementById('invBadge').textContent = data.badge;
+      document.getElementById('invNames').innerHTML = data.names;
+      document.getElementById('invMainPhoto').src = data.mainPhoto;
+      document.getElementById('invDesc').innerHTML = data.desc;
+      document.getElementById('invDate').textContent = data.date;
+      document.getElementById('invTime').textContent = data.time;
+      document.getElementById('invVenue').textContent = data.venue;
+      document.getElementById('invFooter').textContent = data.footer;
+
+      const timelineEl = document.getElementById('invTimeline');
+      timelineEl.innerHTML = data.timeline.map(item => `
+        <div class="timeline-item">
+          <div class="timeline-year">${item.year}</div>
+          <div class="timeline-text">${item.text}</div>
+        </div>
+      `).join('');
+
+      const galleryEl = document.getElementById('invGallery');
+      galleryEl.innerHTML = data.gallery.map(pic => `
+        <div class="gallery-card">
+          <img src="${pic.img}" alt="${pic.caption}" />
+          <div class="gallery-caption">${pic.caption}</div>
+        </div>
+      `).join('');
+
+      document.getElementById('rsvpFeedback').style.display = 'none';
+      document.getElementById('selectorScreen').classList.add('hidden');
+      document.getElementById('invitationScreen').classList.remove('hidden');
+
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      setTimeout(refreshScrollReveal, 60);
+    }
+
+    function goBackToSelector() {
+      document.body.classList.remove('theme-gold', 'theme-silver');
+      document.getElementById('invitationScreen').classList.add('hidden');
+      document.getElementById('selectorScreen').classList.remove('hidden');
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    document.getElementById('rsvpForm').addEventListener('submit', function(e) {
+      e.preventDefault();
+      const name = document.getElementById('guestName').value;
+      const count = document.getElementById('guestCount').value;
+      const wish = document.getElementById('wishText').value.trim();
+      const feedback = document.getElementById('rsvpFeedback');
+
+      feedback.style.display = 'block';
+      if (currentType === 'gold') {
+        feedback.style.background = '#fefcbf';
+        feedback.style.color = '#744210';
+        feedback.style.border = '1px solid #f6e05e';
+      } else {
+        feedback.style.background = '#e6fffa';
+        feedback.style.color = '#234e52';
+        feedback.style.border = '1px solid #81e6d9';
+      }
+
+      feedback.innerHTML = `Баярлалаа, <strong>${name}</strong>! Таны <strong>${count} хүний</strong> ирц бүртгэгдлээ.${wish ? '<br><em>"' + wish + '"</em>' : ''}`;
+      this.reset();
+    });
+  </script>
+</body>
+</html>
